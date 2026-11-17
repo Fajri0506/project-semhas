@@ -1,0 +1,21 @@
+# OS & Environment
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# IDE & Editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+nbproject/
+
+# Logs & Cache
+*.log
+scratch_*
+*.zip
+
+# Sensitive / Temporary
+*.tmp

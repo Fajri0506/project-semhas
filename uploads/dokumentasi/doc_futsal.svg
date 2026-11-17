@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a2540"/>
+      <stop offset="60%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg1)"/>
+  <circle cx="650" cy="120" r="180" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="150" cy="400" r="220" fill="#fbbf24" fill-opacity="0.08"/>
+  <rect x="60" y="70" width="680" height="360" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3"/>
+  <line x1="400" y1="70" x2="400" y2="430" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3"/>
+  <circle cx="400" cy="250" r="70" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3"/>
+  <circle cx="400" cy="215" r="46" fill="#fbbf24"/>
+  <polygon points="400,185 422,202 414,228 386,228 378,202" fill="#0a2540"/>
+  <text x="400" y="330" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#ffffff" text-anchor="middle">DIVISI FUTSAL &amp; SEPAK BOLA</text>
+  <text x="400" y="365" font-family="Arial, sans-serif" font-size="18" fill="#cbd5e1" text-anchor="middle">Latihan Rutin &amp; Sparring Taktik - UKM Olahraga Polinela</text>
+</svg>

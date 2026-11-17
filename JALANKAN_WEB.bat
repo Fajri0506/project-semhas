@@ -1,0 +1,40 @@
+@echo off
+title Menjalankan Server SIM UKM Olahraga Polinela
+color 0A
+
+echo ==============================================================
+echo   SISTEM INFORMASI MANAJEMEN UKM OLAHRAGA - POLINELA (2026)
+echo ==============================================================
+echo.
+
+set "XAMPP_PATH="
+if exist "D:\xampp\htdocs" set "XAMPP_PATH=D:\xampp"
+if exist "C:\xampp\htdocs" set "XAMPP_PATH=C:\xampp"
+
+if not "%XAMPP_PATH%"=="" (
+    echo [1/3] Lokasi XAMPP ditemukan di: %XAMPP_PATH%
+    echo [2/3] Memastikan Apache dan MySQL berjalan ...
+    tasklist /FI "IMAGENAME eq httpd.exe" 2>NUL | find /I /N "httpd.exe">NUL
+    if "%ERRORLEVEL%"=="1" (
+        echo       Menyalakan Apache Web Server...
+        start "" /B "%XAMPP_PATH%\apache\bin\httpd.exe"
+    )
+    tasklist /FI "IMAGENAME eq mysqld.exe" 2>NUL | find /I /N "mysqld.exe">NUL
+    if "%ERRORLEVEL%"=="1" (
+        echo       Menyalakan MySQL Database Server...
+        start "" /B "%XAMPP_PATH%\mysql\bin\mysqld.exe" --defaults-file="%XAMPP_PATH%\mysql\bin\my.ini" --standalone
+    )
+    timeout /t 2 /nobreak >nul
+
+    echo [3/3] Membuka website di browser: http://localhost/ukm-olahraga/
+    start "" "http://localhost/ukm-olahraga/"
+    echo.
+    echo ==============================================================
+    echo   BERHASIL! Website sudah dibuka di browser Anda:
+    echo   URL: http://localhost/ukm-olahraga/
+    echo ==============================================================
+    exit /b
+)
+
+echo [PERHATIAN] Folder XAMPP tidak ditemukan di C:\xampp atau D:\xampp.
+pause

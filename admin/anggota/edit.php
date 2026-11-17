@@ -1,0 +1,223 @@
+<?php
+/**
+ * Edit Data Anggota UKM Olahraga
+ */
+
+require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
+require_admin();
+
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $pdo->prepare("SELECT * FROM anggota WHERE id_anggota = :id");
+$stmt->execute([':id' => $id]);
+$anggota = $stmt->fetch();
+
+if (!$anggota) {
+    set_flash('danger', 'Data anggota tidak ditemukan.');
+    header('Location: index.php');
+    exit;
+}
+
+$pageTitle  = 'Edit Data Anggota';
+$activeMenu = 'anggota';
+
+$divisiList  = $pdo->query("SELECT id_divisi, nama_divisi FROM divisi ORDER BY nama_divisi ASC")->fetchAll();
+$jabatanList = $pdo->query("SELECT id_jabatan, nama_jabatan FROM jabatan ORDER BY level_urutan ASC")->fetchAll();
+
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+
+    $kode_anggota = trim($_POST['kode_anggota'] ?? '');
+    $npm          = trim($_POST['npm'] ?? '');
+    $nama_lengkap = trim($_POST['nama_lengkap'] ?? '');
+    $email        = trim($_POST['email'] ?? '');
+    $no_hp        = trim($_POST['no_hp'] ?? '');
+    $id_divisi    = !empty($_POST['id_divisi']) ? (int)$_POST['id_divisi'] : null;
+    $id_jabatan   = !empty($_POST['id_jabatan']) ? (int)$_POST['id_jabatan'] : null;
+    $angkatan     = (int)($_POST['angkatan'] ?? date('Y'));
+    $alamat       = trim($_POST['alamat'] ?? '');
+    $status       = $_POST['status_keanggotaan'] ?? 'Aktif';
+
+    if ($npm === '' || $nama_lengkap === '' || $email === '' || $no_hp === '') {
+        $errors[] = 'Nama lengkap, NPM, Email, dan Nomor HP wajib diisi.';
+    }
+
+    $cek = $pdo->prepare("SELECT COUNT(*) FROM anggota WHERE (npm = :npm OR email = :email OR kode_anggota = :kode) AND id_anggota != :id");
+    $cek->execute([':npm' => $npm, ':email' => $email, ':kode' => $kode_anggota, ':id' => $id]);
+    if ((int)$cek->fetchColumn() > 0) {
+        $errors[] = 'NPM, Email, atau Kode Anggota sudah digunakan oleh anggota lain.';
+    }
+
+    $fotoFilename = $anggota['foto_profil'];
+    if (!empty($_FILES['foto_profil']['name'])) {
+        $upload = upload_file($_FILES['foto_profil'], 'anggota', ['jpg', 'jpeg', 'png', 'webp', 'svg'], 2);
+        if (!$upload['status']) {
+            $errors[] = $upload['message'];
+        } else {
+            if (!empty($anggota['foto_profil']) && file_exists(ROOT_PATH . '/uploads/anggota/' . $anggota['foto_profil'])) {
+                @unlink(ROOT_PATH . '/uploads/anggota/' . $anggota['foto_profil']);
+            }
+            $fotoFilename = $upload['filename'];
+        }
+    }
+
+    if (empty($errors)) {
+        $upd = $pdo->prepare("
+            UPDATE anggota
+            SET kode_anggota = :kode,
+                npm = :npm,
+                nama_lengkap = :nama,
+                email = :email,
+                no_hp = :hp,
+                id_divisi = :divisi,
+                id_jabatan = :jabatan,
+                angkatan = :angkatan,
+                alamat = :alamat,
+                foto_profil = :foto,
+                status_keanggotaan = :status
+            WHERE id_anggota = :id
+        ");
+        $upd->execute([
+            ':kode'     => $kode_anggota,
+            ':npm'      => $npm,
+            ':nama'     => $nama_lengkap,
+            ':email'    => $email,
+            ':hp'       => $no_hp,
+            ':divisi'   => $id_divisi,
+            ':jabatan'  => $id_jabatan,
+            ':angkatan' => $angkatan,
+            ':alamat'   => $alamat,
+            ':foto'     => $fotoFilename,
+            ':status'   => $status,
+            ':id'       => $id
+        ]);
+
+        // Sinkronisasi nama_lengkap pada tabel users jika terhubung
+        $updUser = $pdo->prepare("UPDATE users SET nama_lengkap = :nama WHERE id_anggota = :id");
+        $updUser->execute([':nama' => $nama_lengkap, ':id' => $id]);
+
+        set_flash('success', 'Data anggota "' . $nama_lengkap . '" berhasil diperbarui.');
+        header('Location: index.php');
+        exit;
+    }
+}
+
+include dirname(__DIR__, 2) . '/includes/header.php';
+?>
+
+<div class="page-header-bar">
+    <div>
+        <h2>Edit Data Anggota</h2>
+        <p>Perbarui informasi pribadi, divisi cabang olahraga, jabatan, dan status keanggotaan.</p>
+    </div>
+    <a href="index.php" class="btn btn-outline">&larr; Kembali ke Daftar Anggota</a>
+</div>
+
+<?php if (!empty($errors)): ?>
+    <div class="alert alert-danger">
+        <div>
+            <?php foreach ($errors as $err): ?>
+                <div>&bull; <?= e($err) ?></div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="" enctype="multipart/form-data">
+            <?= csrf_field() ?>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="kode_anggota">ID / Kode Anggota *</label>
+                    <input type="text" id="kode_anggota" name="kode_anggota" class="form-control" value="<?= e($_POST['kode_anggota'] ?? $anggota['kode_anggota']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="npm">NPM *</label>
+                    <input type="text" id="npm" name="npm" class="form-control" value="<?= e($_POST['npm'] ?? $anggota['npm']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="nama_lengkap">Nama Lengkap *</label>
+                    <input type="text" id="nama_lengkap" name="nama_lengkap" class="form-control" value="<?= e($_POST['nama_lengkap'] ?? $anggota['nama_lengkap']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Alamat Email *</label>
+                    <input type="email" id="email" name="email" class="form-control" value="<?= e($_POST['email'] ?? $anggota['email']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="no_hp">Nomor HP / WhatsApp *</label>
+                    <input type="text" id="no_hp" name="no_hp" class="form-control" value="<?= e($_POST['no_hp'] ?? $anggota['no_hp']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="angkatan">Tahun Angkatan *</label>
+                    <input type="number" id="angkatan" name="angkatan" class="form-control" min="2018" max="2030" value="<?= e((string)($_POST['angkatan'] ?? $anggota['angkatan'])) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_divisi">Divisi Cabang Olahraga *</label>
+                    <select id="id_divisi" name="id_divisi" class="form-control" required>
+                        <option value="">-- Pilih Divisi --</option>
+                        <?php $curDiv = (int)($_POST['id_divisi'] ?? $anggota['id_divisi']); ?>
+                        <?php foreach ($divisiList as $div): ?>
+                            <option value="<?= (int)$div['id_divisi'] ?>" <?= $curDiv === (int)$div['id_divisi'] ? 'selected' : '' ?>>
+                                <?= e($div['nama_divisi']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_jabatan">Jabatan di UKM *</label>
+                    <select id="id_jabatan" name="id_jabatan" class="form-control" required>
+                        <?php $curJab = (int)($_POST['id_jabatan'] ?? $anggota['id_jabatan']); ?>
+                        <?php foreach ($jabatanList as $jab): ?>
+                            <option value="<?= (int)$jab['id_jabatan'] ?>" <?= $curJab === (int)$jab['id_jabatan'] ? 'selected' : '' ?>>
+                                <?= e($jab['nama_jabatan']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="status_keanggotaan">Status Keanggotaan *</label>
+                    <?php $curSt = $_POST['status_keanggotaan'] ?? $anggota['status_keanggotaan']; ?>
+                    <select id="status_keanggotaan" name="status_keanggotaan" class="form-control" required>
+                        <option value="Aktif" <?= $curSt === 'Aktif' ? 'selected' : '' ?>>Aktif</option>
+                        <option value="Non-Aktif" <?= $curSt === 'Non-Aktif' ? 'selected' : '' ?>>Non-Aktif</option>
+                        <option value="Alumni" <?= $curSt === 'Alumni' ? 'selected' : '' ?>>Alumni</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="foto_profil">Ganti Foto Profil (Kosongkan jika tidak diubah)</label>
+                    <input type="file" id="foto_profil" name="foto_profil" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg" data-preview="previewFoto">
+                    <?php if (!empty($anggota['foto_profil']) && file_exists(ROOT_PATH . '/uploads/anggota/' . $anggota['foto_profil'])): ?>
+                        <img id="previewFoto" src="<?= BASE_URL ?>/uploads/anggota/<?= e($anggota['foto_profil']) ?>" alt="Foto Saat Ini" style="margin-top:10px;width:72px;height:72px;border-radius:50%;object-fit:cover;">
+                    <?php else: ?>
+                        <img id="previewFoto" src="" alt="Preview" style="display:none;margin-top:10px;width:72px;height:72px;border-radius:50%;object-fit:cover;">
+                    <?php endif; ?>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="alamat">Alamat Domisili</label>
+                    <textarea id="alamat" name="alamat" class="form-control"><?= e($_POST['alamat'] ?? $anggota['alamat']) ?></textarea>
+                </div>
+            </div>
+
+            <div class="action-btns" style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary btn-lg">Simpan Perubahan</button>
+                <a href="index.php" class="btn btn-outline btn-lg">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<?php include dirname(__DIR__, 2) . '/includes/footer.php'; ?>
+

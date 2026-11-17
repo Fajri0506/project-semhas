@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg3)"/>
+  <circle cx="400" cy="205" r="65" fill="none" stroke="#fbbf24" stroke-width="5"/>
+  <text x="400" y="215" text-anchor="middle" fill="#fbbf24" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">JUARA 1</text>
+  <text x="400" y="340" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="24" font-weight="700">Penyerahan Trofi Liga Futsal Mahasiswa Jabar</text>
+  <text x="400" y="380" text-anchor="middle" fill="#fde68a" font-family="Segoe UI, sans-serif" font-size="16">Kontingen UKM Olahraga • 18 Agustus 2026</text>
+</svg>
