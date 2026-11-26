@@ -195,7 +195,7 @@ include dirname(__DIR__, 2) . '/includes/header.php';
     <h3 style="margin:0 0 4px;font-size:16px;">POLITEKNIK NEGERI LAMPUNG</h3>
     <p style="margin:0;font-size:13px;color:#334155;">
         REKAPITULASI PROGRAM KERJA DAN KONTRIBUSI ANGGOTA KEPENGURUSAN PERIODE ANGKATAN 2024<br>
-        Tahun Kepengurusan: 2024 / 2025 &bull; Tanggal Cetak: <?= date('d F Y') ?>
+        Tahun Kepengurusan: 2026 / 2027 &bull; Tanggal Cetak: <?= date('d F Y') ?>
     </p>
 </div>
 

@@ -80,8 +80,10 @@ function getDBConnection(): PDO
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
                     INSERT INTO `periode_kepengurusan` (`id_periode`, `nama_periode`, `angkatan`, `tahun_mulai`, `tahun_selesai`, `status`, `deskripsi`)
-                    VALUES (1, 'Kepengurusan Periode Angkatan 2024', '2024', 2024, 2025, 'Aktif', 'Kepengurusan aktif UKM Olahraga Politeknik Negeri Lampung periode Angkatan 2024.');
+                    VALUES (1, 'Kepengurusan Periode Angkatan 2024', '2024', 2026, 2027, 'Aktif', 'Kepengurusan aktif UKM Olahraga Politeknik Negeri Lampung periode Angkatan 2024.');
                 ");
+            } else {
+                $pdo->exec("UPDATE `periode_kepengurusan` SET `tahun_mulai` = 2026, `tahun_selesai` = 2027 WHERE `id_periode` = 1");
             }
 
             $checkProgja = $pdo->query("SHOW TABLES LIKE 'program_kerja'");

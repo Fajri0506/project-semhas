@@ -302,7 +302,7 @@ INSERT INTO `absensi` (`id_kegiatan`, `id_progja`, `id_anggota`, `tipe_absensi`,
 
 -- 9. Data Periode Kepengurusan
 INSERT INTO `periode_kepengurusan` (`id_periode`, `nama_periode`, `angkatan`, `tahun_mulai`, `tahun_selesai`, `status`, `deskripsi`) VALUES
-(1, 'Kepengurusan Periode Angkatan 2024', '2024', 2024, 2025, 'Aktif', 'Kepengurusan aktif UKM Olahraga Politeknik Negeri Lampung periode Angkatan 2024.');
+(1, 'Kepengurusan Periode Angkatan 2024', '2024', 2026, 2027, 'Aktif', 'Kepengurusan aktif UKM Olahraga Politeknik Negeri Lampung periode Angkatan 2024.');
 
 -- 10. Data Program Kerja Kepengurusan Angkatan 2024
 INSERT INTO `program_kerja` (`id_progja`, `id_periode`, `kode_progja`, `nama_progja`, `deskripsi`, `penanggung_jawab`, `id_divisi`, `tanggal_mulai`, `tanggal_selesai`, `lokasi`, `target_kegiatan`, `keterangan`, `status`, `id_kegiatan`) VALUES

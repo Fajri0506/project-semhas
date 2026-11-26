@@ -114,7 +114,7 @@ include dirname(__DIR__) . '/includes/header.php';
                 <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.9px;color:#93c5fd;font-weight:700;">Kepengurusan UKM Olahraga Polinela</div>
                 <h2 style="color:#ffffff;margin:2px 0 6px;font-size:21px;"><?= e($periodeAktif['nama_periode'] ?? 'Program Kerja Angkatan 2024') ?></h2>
                 <div style="font-size:13px;color:#cbd5e1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <span>Periode Angkatan: <strong>2024 (2024/2025)</strong></span>
+                    <span>Periode Angkatan: <strong>2024 (2026/2027)</strong></span>
                     <span style="color:rgba(255,255,255,0.35);">&bull;</span>
                     <span>Status: <strong>Aktif Berjalan</strong></span>
                     <span style="color:rgba(255,255,255,0.35);">&bull;</span>

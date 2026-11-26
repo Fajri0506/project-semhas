@@ -9,6 +9,18 @@ $roleUser = ($_SESSION['role'] ?? 'anggota') === 'admin' ? 'Admin / Pengurus' : 
 $divisiUser = $_SESSION['nama_divisi'] ?? '';
 $inisial = strtoupper(substr($namaUser, 0, 1));
 $baseUrl = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL : '/ukm-olahraga';
+
+// Format tanggal hari ini dalam bahasa Indonesia
+$hariIndo = [
+    'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
+    'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu'
+];
+$namaHari = $hariIndo[date('l')] ?? date('l');
+$bulanIndo = [
+    '01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => 'Mei', '06' => 'Jun',
+    '07' => 'Jul', '08' => 'Agu', '09' => 'Sep', '10' => 'Okt', '11' => 'Nov', '12' => 'Des'
+];
+$tglFormat = $namaHari . ', ' . date('d') . ' ' . ($bulanIndo[date('m')] ?? date('M')) . ' ' . date('Y');
 ?>
 <header class="app-navbar no-print">
     <div class="navbar-left">
@@ -17,7 +29,7 @@ $baseUrl = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL : '/ukm-olahraga'
         </button>
         <div class="navbar-page-info">
             <h1 class="navbar-page-title"><?= e($pageTitle ?? 'Dashboard') ?></h1>
-            <span class="navbar-date">Minggu, <?= date('d M Y') ?> &bull; <span class="tag-semester">TA 2024/2025 (Ganjil)</span></span>
+            <span class="navbar-date"><?= $tglFormat ?> &bull; <span class="tag-semester">TA 2026/2027 (Ganjil)</span></span>
         </div>
     </div>
 

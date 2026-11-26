@@ -62,7 +62,7 @@ DEALLOCATE PREPARE alterIfNotExists;
 
 -- 4. Seed Data Awal Periode Kepengurusan Angkatan 2024
 INSERT INTO `periode_kepengurusan` (`id_periode`, `nama_periode`, `angkatan`, `tahun_mulai`, `tahun_selesai`, `status`, `deskripsi`)
-VALUES (1, 'Kepengurusan Periode Angkatan 2024', '2024', 2024, 2025, 'Aktif', 'Kepengurusan aktif UKM Olahraga Politeknik Negeri Lampung periode Angkatan 2024.')
+VALUES (1, 'Kepengurusan Periode Angkatan 2024', '2024', 2026, 2027, 'Aktif', 'Kepengurusan aktif UKM Olahraga Politeknik Negeri Lampung periode Angkatan 2024.')
 ON DUPLICATE KEY UPDATE `nama_periode` = VALUES(`nama_periode`), `status` = VALUES(`status`);
 
 -- 5. Seed Data Program Kerja Kepengurusan Angkatan 2024

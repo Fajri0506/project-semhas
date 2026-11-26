@@ -179,7 +179,7 @@ include dirname(__DIR__, 2) . '/includes/header.php';
                     <?= e($periodeAktif['nama_periode'] ?? 'Kepengurusan Periode Angkatan 2024') ?>
                 </div>
                 <div style="font-size:12.5px;color:#cbd5e1;">
-                    Tahun Kepengurusan: <strong>2024 / 2025</strong> • Organisasi: <strong>UKM Olahraga Politeknik Negeri Lampung</strong>
+                    Tahun Kepengurusan: <strong>2026 / 2027</strong> • Organisasi: <strong>UKM Olahraga Politeknik Negeri Lampung</strong>
                 </div>
             </div>
 
