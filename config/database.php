@@ -167,6 +167,50 @@ function getDBConnection(): PDO
             // Abaikan jika tabel users/anggota/divisi belum siap
         }
 
+        // Auto-migration: Pastikan setiap anggota di tabel anggota memiliki akun di tabel users
+        try {
+            $stmtMissing = $pdo->query("
+                SELECT a.*, d.nama_divisi 
+                FROM anggota a
+                LEFT JOIN divisi d ON a.id_divisi = d.id_divisi
+                LEFT JOIN users u ON a.id_anggota = u.id_anggota
+                WHERE u.id_user IS NULL
+            ");
+            if ($stmtMissing) {
+                $missingUsers = $stmtMissing->fetchAll();
+                foreach ($missingUsers as $m) {
+                    $firstName = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', explode(' ', $m['nama_lengkap'])[0]));
+                    $uName = $firstName;
+                    $chkU = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = :u");
+                    $chkU->execute([':u' => $uName]);
+                    if ((int)$chkU->fetchColumn() > 0) {
+                        $uName = $firstName . substr($m['npm'], -3);
+                    }
+
+                    $divName = strtolower($m['nama_divisi'] ?? '');
+                    $divSlug = 'futsal';
+                    if (strpos($divName, 'basket') !== false) $divSlug = 'basket';
+                    elseif (strpos($divName, 'badminton') !== false || strpos($divName, 'bulu tangkis') !== false) $divSlug = 'badminton';
+                    elseif (strpos($divName, 'voli') !== false) $divSlug = 'voli';
+                    elseif (strpos($divName, 'silat') !== false) $divSlug = 'silat';
+                    elseif (strpos($divName, 'futsal') !== false) $divSlug = 'futsal';
+
+                    $pwHash = password_hash($divSlug, PASSWORD_DEFAULT);
+                    $insU = $pdo->prepare("
+                        INSERT INTO users (username, email, password, nama_lengkap, role, id_anggota, status_akun)
+                        VALUES (:u, :e, :p, :nama, 'anggota', :id_agt, 'Aktif')
+                    ");
+                    $insU->execute([
+                        ':u' => $uName,
+                        ':e' => $m['email'] ?: $uName . '@kampus.ac.id',
+                        ':p' => $pwHash,
+                        ':nama' => $m['nama_lengkap'],
+                        ':id_agt' => $m['id_anggota']
+                    ]);
+                }
+            }
+        } catch (Exception $syncEx) {}
+
         return $pdo;
     } catch (PDOException $e) {
         // Jika error karena database 'ukm_olahraga' belum ada (SQLSTATE 42000 / 1049)
