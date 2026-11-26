@@ -130,6 +130,43 @@ function getDBConnection(): PDO
             // Abaikan jika migrasi tabel gagal sementara (misal database belum dibuat)
         }
 
+        // Auto-migration: Update password akun anggota memakai nama divisinya (misal: 'futsal', 'basket', 'badminton', 'voli', 'silat')
+        try {
+            $stmtUsers = $pdo->query("
+                SELECT u.id_user, u.username, d.nama_divisi
+                FROM users u
+                INNER JOIN anggota a ON u.id_anggota = a.id_anggota
+                INNER JOIN divisi d ON a.id_divisi = d.id_divisi
+                WHERE u.role = 'anggota'
+            ");
+            if ($stmtUsers) {
+                $anggotaList = $stmtUsers->fetchAll();
+                foreach ($anggotaList as $ag) {
+                    $divName = strtolower($ag['nama_divisi']);
+                    $divSlug = 'futsal';
+                    if (strpos($divName, 'futsal') !== false) {
+                        $divSlug = 'futsal';
+                    } elseif (strpos($divName, 'basket') !== false) {
+                        $divSlug = 'basket';
+                    } elseif (strpos($divName, 'badminton') !== false || strpos($divName, 'bulu tangkis') !== false) {
+                        $divSlug = 'badminton';
+                    } elseif (strpos($divName, 'voli') !== false) {
+                        $divSlug = 'voli';
+                    } elseif (strpos($divName, 'silat') !== false) {
+                        $divSlug = 'silat';
+                    } else {
+                        $divSlug = strtolower(trim(str_replace('divisi', '', $divName))) ?: 'anggota';
+                    }
+
+                    $newHash = password_hash($divSlug, PASSWORD_DEFAULT);
+                    $updUser = $pdo->prepare("UPDATE users SET password = :pw WHERE id_user = :id");
+                    $updUser->execute([':pw' => $newHash, ':id' => $ag['id_user']]);
+                }
+            }
+        } catch (Exception $pwEx) {
+            // Abaikan jika tabel users/anggota/divisi belum siap
+        }
+
         return $pdo;
     } catch (PDOException $e) {
         // Jika error karena database 'ukm_olahraga' belum ada (SQLSTATE 42000 / 1049)

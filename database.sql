@@ -230,14 +230,14 @@ INSERT INTO `anggota` (`id_anggota`, `kode_anggota`, `npm`, `nama_lengkap`, `ema
 
 -- 4. Data Akun Pengguna (Password Default:
 --    admin   -> admin123
---    anggota -> anggota123
+--    anggota -> memakai nama divisinya (contoh: futsal, badminton, basket, dll.)
 -- )
 INSERT INTO `users` (`id_user`, `username`, `email`, `password`, `nama_lengkap`, `role`, `id_anggota`, `status_akun`) VALUES
 (1, 'admin', 'admin@ukmolahraga.ac.id', '$2y$10$04Fz/gioRkGfIiqIB2H7COEaMm9HHjpk1nXoDnLRioJO91FgBD7nK', 'Administrator Pengurus UKM', 'admin', 1, 'Aktif'),
 (2, 'rizky', 'rizky.pratama@kampus.ac.id', '$2y$10$04Fz/gioRkGfIiqIB2H7COEaMm9HHjpk1nXoDnLRioJO91FgBD7nK', 'Rizky Pratama Putra', 'admin', 1, 'Aktif'),
-(3, 'fajar', 'fajar.ramadhan@kampus.ac.id', '$2y$10$IQIcpIxLyqFncu0Lbn5y6u6/YM8W9IEif2ilLV4Ayg0qBaH5TkVsO', 'Fajar Ramadhan', 'anggota', 4, 'Aktif'),
-(4, 'aisyah', 'aisyah.zahra@kampus.ac.id', '$2y$10$IQIcpIxLyqFncu0Lbn5y6u6/YM8W9IEif2ilLV4Ayg0qBaH5TkVsO', 'Siti Aisyah Zahra', 'anggota', 5, 'Aktif'),
-(5, 'kevin', 'kevin.wijaya@kampus.ac.id', '$2y$10$IQIcpIxLyqFncu0Lbn5y6u6/YM8W9IEif2ilLV4Ayg0qBaH5TkVsO', 'Kevin Sanjaya Wijaya', 'anggota', 7, 'Aktif');
+(3, 'fajar', 'fajar.ramadhan@kampus.ac.id', '$2y$10$sLw41ne.V.4UI4rI2bV4v.iqJXmNFLyOXRGpBOp0zVdgp3CN5fkZ.', 'Fajar Ramadhan', 'anggota', 4, 'Aktif'),
+(4, 'aisyah', 'aisyah.zahra@kampus.ac.id', '$2y$10$jdWzLqaYaeIMxW8zdd.hUOB/5cl4jIsW.xvm7NtX80ojsu2hTLBKu', 'Siti Aisyah Zahra', 'anggota', 5, 'Aktif'),
+(5, 'kevin', 'kevin.wijaya@kampus.ac.id', '$2y$10$jdWzLqaYaeIMxW8zdd.hUOB/5cl4jIsW.xvm7NtX80ojsu2hTLBKu', 'Kevin Sanjaya Wijaya', 'anggota', 7, 'Aktif');
 
 -- 5. Data Kegiatan (Latihan Rutin, Program Kerja, Kegiatan Lainnya)
 INSERT INTO `kegiatan` (`id_kegiatan`, `kode_kegiatan`, `nama_kegiatan`, `jenis_kegiatan`, `id_divisi`, `tanggal`, `waktu_mulai`, `waktu_selesai`, `lokasi`, `deskripsi`, `status_kegiatan`) VALUES

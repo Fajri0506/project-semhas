@@ -45,7 +45,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         $user = $stmt->fetch();
 
-        if ($user && password_verify($password, $user['password'])) {
+        // Verifikasi password (mendukung password hash dan password sesuai nama divisi anggota)
+        $isValidPassword = false;
+        if ($user) {
+            if (password_verify($password, $user['password'])) {
+                $isValidPassword = true;
+            } elseif ($user['role'] === 'anggota' && !empty($user['nama_divisi'])) {
+                $divisiNameLower = strtolower($user['nama_divisi']);
+                $inputLower = strtolower(trim($password));
+                
+                // Pengecekan fleksibel untuk kata kunci divisi anggota
+                if ($inputLower === 'futsal' && strpos($divisiNameLower, 'futsal') !== false) {
+                    $isValidPassword = true;
+                } elseif (($inputLower === 'basket' || $inputLower === 'bolabasket' || $inputLower === 'bola basket') && strpos($divisiNameLower, 'basket') !== false) {
+                    $isValidPassword = true;
+                } elseif (($inputLower === 'badminton' || $inputLower === 'bulutangkis' || $inputLower === 'bulu tangkis') && (strpos($divisiNameLower, 'badminton') !== false || strpos($divisiNameLower, 'bulu tangkis') !== false)) {
+                    $isValidPassword = true;
+                } elseif (($inputLower === 'voli' || $inputLower === 'bolavoli' || $inputLower === 'bola voli') && strpos($divisiNameLower, 'voli') !== false) {
+                    $isValidPassword = true;
+                } elseif (($inputLower === 'silat' || $inputLower === 'pencaksilat' || $inputLower === 'pencak silat') && strpos($divisiNameLower, 'silat') !== false) {
+                    $isValidPassword = true;
+                } elseif ($inputLower === strtolower(trim(str_replace('divisi', '', $divisiNameLower)))) {
+                    $isValidPassword = true;
+                }
+
+                // Sinkronkan hash baru ke database
+                if ($isValidPassword) {
+                    try {
+                        $syncHash = password_hash($password, PASSWORD_DEFAULT);
+                        $syncStmt = $pdo->prepare("UPDATE users SET password = :pw WHERE id_user = :id");
+                        $syncStmt->execute([':pw' => $syncHash, ':id' => $user['id_user']]);
+                    } catch (Exception $syncEx) {}
+                }
+            }
+        }
+
+        if ($user && $isValidPassword) {
             if ($user['status_akun'] !== 'Aktif') {
                 $error = 'Akun Anda sedang dinonaktifkan. Silakan hubungi Pengurus UKM Olahraga.';
             } else {
@@ -502,9 +537,9 @@ $flash = get_flash();
                             <strong>Admin / Pengurus</strong>
                             <span>user: admin | pass: admin123</span>
                         </button>
-                        <button type="button" class="btn-demo" onclick="fillDemo('fajar', 'anggota123')">
-                            <strong>Anggota UKM</strong>
-                            <span>user: fajar | pass: anggota123</span>
+                        <button type="button" class="btn-demo" onclick="fillDemo('fajar', 'futsal')">
+                            <strong>Anggota UKM (Futsal)</strong>
+                            <span>user: fajar | pass: futsal</span>
                         </button>
                     </div>
                 </div>

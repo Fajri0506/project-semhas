@@ -13,26 +13,34 @@ if exist "C:\xampp\htdocs" set "XAMPP_PATH=C:\xampp"
 
 if not "%XAMPP_PATH%"=="" (
     echo [1/3] Lokasi XAMPP ditemukan di: %XAMPP_PATH%
-    echo [2/3] Memastikan Apache dan MySQL berjalan ...
+    echo [2/3] Memastikan Apache dan MySQL berjalan di background...
+
     tasklist /FI "IMAGENAME eq httpd.exe" 2>NUL | find /I /N "httpd.exe">NUL
     if "%ERRORLEVEL%"=="1" (
         echo       Menyalakan Apache Web Server...
-        start "" /B "%XAMPP_PATH%\apache\bin\httpd.exe"
+        powershell -NoProfile -Command "Start-Process -FilePath '%XAMPP_PATH%\apache\bin\httpd.exe' -WindowStyle Hidden"
+    ) else (
+        echo       Apache sudah aktif.
     )
+
     tasklist /FI "IMAGENAME eq mysqld.exe" 2>NUL | find /I /N "mysqld.exe">NUL
     if "%ERRORLEVEL%"=="1" (
         echo       Menyalakan MySQL Database Server...
-        start "" /B "%XAMPP_PATH%\mysql\bin\mysqld.exe" --defaults-file="%XAMPP_PATH%\mysql\bin\my.ini" --standalone
+        powershell -NoProfile -Command "Start-Process -FilePath '%XAMPP_PATH%\mysql\bin\mysqld.exe' -ArgumentList '--defaults-file=%XAMPP_PATH%\mysql\bin\my.ini --standalone' -WindowStyle Hidden"
+    ) else (
+        echo       MySQL sudah aktif.
     )
-    timeout /t 2 /nobreak >nul
+
+    timeout /t 3 /nobreak >nul
 
     echo [3/3] Membuka website di browser: http://localhost/ukm-olahraga/
     start "" "http://localhost/ukm-olahraga/"
     echo.
     echo ==============================================================
-    echo   BERHASIL! Website sudah dibuka di browser Anda:
+    echo   BERHASIL! Server sudah aktif dan website sudah dibuka:
     echo   URL: http://localhost/ukm-olahraga/
     echo ==============================================================
+    timeout /t 2 /nobreak >nul
     exit /b
 )
 

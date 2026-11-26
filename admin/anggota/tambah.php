@@ -80,7 +80,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Jika dicentang buat akun login anggota
         if ($buat_akun) {
             $uname = $username_akun !== '' ? $username_akun : strtolower(preg_replace('/[^a-zA-Z0-9]/', '', explode(' ', $nama_lengkap)[0])) . substr($npm, -3);
-            $pwHash = password_hash($password_akun ?: 'anggota123', PASSWORD_BCRYPT);
+
+            // Default password anggota menggunakan nama divisi jika dikosongkan atau default
+            if (empty($password_akun) || $password_akun === 'anggota123') {
+                if ($id_divisi) {
+                    $divStmt = $pdo->prepare("SELECT nama_divisi FROM divisi WHERE id_divisi = :id");
+                    $divStmt->execute([':id' => $id_divisi]);
+                    $divName = strtolower($divStmt->fetchColumn() ?: '');
+                    if (strpos($divName, 'futsal') !== false) {
+                        $password_akun = 'futsal';
+                    } elseif (strpos($divName, 'basket') !== false) {
+                        $password_akun = 'basket';
+                    } elseif (strpos($divName, 'badminton') !== false || strpos($divName, 'bulu tangkis') !== false) {
+                        $password_akun = 'badminton';
+                    } elseif (strpos($divName, 'voli') !== false) {
+                        $password_akun = 'voli';
+                    } elseif (strpos($divName, 'silat') !== false) {
+                        $password_akun = 'silat';
+                    } else {
+                        $password_akun = strtolower(trim(str_replace('divisi', '', $divName))) ?: 'anggota';
+                    }
+                } else {
+                    $password_akun = 'anggota';
+                }
+            }
+
+            $pwHash = password_hash($password_akun, PASSWORD_BCRYPT);
 
             $cekUser = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = :u OR email = :e");
             $cekUser->execute([':u' => $uname, ':e' => $email]);
@@ -217,8 +242,8 @@ include dirname(__DIR__, 2) . '/includes/header.php';
                             <input type="text" id="username_akun" name="username_akun" class="form-control" placeholder="Otomatis jika dikosongkan">
                         </div>
                         <div>
-                            <label for="password_akun">Password Awal</label>
-                            <input type="text" id="password_akun" name="password_akun" class="form-control" value="anggota123">
+                            <label for="password_akun">Password Awal (Kosongkan/biarkan default nama divisi)</label>
+                            <input type="text" id="password_akun" name="password_akun" class="form-control" placeholder="Default sesuai nama divisi (contoh: futsal, basket)">
                         </div>
                     </div>
                 </div>
