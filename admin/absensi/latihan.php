@@ -119,9 +119,11 @@ include dirname(__DIR__, 2) . '/includes/header.php';
         <h2>Manajemen Absensi Latihan Rutin</h2>
         <p>Pilih sesi latihan rutin, catat kehadiran anggota (Hadir, Izin, Sakit, Alpa), dan lihat rekapitulasi kehadiran.</p>
     </div>
-    <div class="action-btns">
-        <a href="<?= BASE_URL ?>/admin/kegiatan/tambah.php" class="btn btn-outline">+ Buat Jadwal Latihan</a>
-        <a href="<?= BASE_URL ?>/admin/laporan/index.php?jenis=absensi_latihan" class="btn btn-primary">Cetak Rekap Latihan</a>
+    <div class="action-btns" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="latihan.php" class="btn btn-primary"><i class="fa-solid fa-person-running"></i> Absensi Latihan</a>
+        <a href="proker.php" class="btn btn-outline"><i class="fa-solid fa-clipboard-check"></i> Absensi Program Kerja</a>
+        <a href="<?= BASE_URL ?>/admin/kegiatan/tambah.php" class="btn btn-outline">+ Jadwal Latihan</a>
+        <a href="<?= BASE_URL ?>/admin/laporan/index.php?jenis=absensi_latihan" class="btn btn-navy">Cetak Rekap</a>
     </div>
 </div>
 

@@ -175,15 +175,17 @@ include dirname(__DIR__, 2) . '/includes/header.php';
         <p>Catat dan kelola kehadiran panitia serta anggota pada kegiatan program kerja kepengurusan UKM Olahraga.</p>
     </div>
     <div class="action-btns" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="latihan.php" class="btn btn-outline"><i class="fa-solid fa-person-running"></i> Absensi Latihan</a>
+        <a href="proker.php" class="btn btn-primary"><i class="fa-solid fa-clipboard-check"></i> Absensi Program Kerja</a>
         <?php if ($linkedProgja): ?>
             <a href="<?= BASE_URL ?>/admin/program_kerja/detail.php?id=<?= (int)$linkedProgja['id_progja'] ?>" class="btn btn-navy">
                 <i class="fa-solid fa-eye"></i>
-                <span>Detail &amp; Rekap Proker Ini</span>
+                <span>Detail Proker</span>
             </a>
         <?php endif; ?>
         <a href="<?= BASE_URL ?>/admin/program_kerja/rekap_keseluruhan.php" class="btn btn-outline">
             <i class="fa-solid fa-chart-pie"></i>
-            <span>Rekapitulasi Keseluruhan</span>
+            <span>Rekap Keseluruhan</span>
         </a>
     </div>
 </div>

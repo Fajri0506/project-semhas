@@ -348,17 +348,21 @@ include dirname(__DIR__) . '/includes/header.php';
         Portal Informasi Terpadu UKM Olahraga Politeknik Negeri Lampung. Pantau jadwal latihan rutin, rekapitulasi kehadiran mandiri, kegiatan program kerja, dan arsip kejuaraan civitas kampus.
     </p>
     <div class="hero-action-buttons">
-        <a href="riwayat_absensi.php" class="btn btn-primary">
-            <i class="fa-solid fa-clipboard-check"></i>
-            <span>Riwayat Absensi Saya</span>
+        <a href="absen_latihan.php" class="btn btn-primary">
+            <i class="fa-solid fa-person-running"></i>
+            <span>Absen Latihan</span>
         </a>
-        <a href="profil.php" class="btn btn-outline">
-            <i class="fa-solid fa-id-card"></i>
-            <span>Profil Atlet Saya</span>
+        <a href="absen_proker.php" class="btn btn-outline" style="border-color:rgba(56,189,248,0.4);color:#38bdf8;">
+            <i class="fa-solid fa-clipboard-check"></i>
+            <span>Absen Program Kerja</span>
         </a>
         <a href="program_kerja.php" class="btn btn-navy">
             <i class="fa-solid fa-calendar-days"></i>
             <span>Program Kerja 2024</span>
+        </a>
+        <a href="profil.php" class="btn btn-outline">
+            <i class="fa-solid fa-id-card"></i>
+            <span>Profil Atlet</span>
         </a>
     </div>
 </div>

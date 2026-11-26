@@ -157,9 +157,15 @@ $divisiUser = $_SESSION['nama_divisi'] ?? ($role === 'admin' ? 'Pengurus Inti' :
                     </a>
                 </li>
                 <li class="sidebar-item">
-                    <a href="<?= $baseUrl ?>/anggota/riwayat_absensi.php" class="sidebar-link <?= $activeMenu === 'riwayat_absensi' ? 'active' : '' ?>">
+                    <a href="<?= $baseUrl ?>/anggota/absen_latihan.php" class="sidebar-link <?= $activeMenu === 'absen_latihan' ? 'active' : '' ?>">
+                        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        <span>Absen Latihan</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="<?= $baseUrl ?>/anggota/absen_proker.php" class="sidebar-link <?= $activeMenu === 'absen_proker' ? 'active' : '' ?>">
                         <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                        <span>Presensi Mandiri</span>
+                        <span>Absen Program Kerja</span>
                     </a>
                 </li>
             </ul>

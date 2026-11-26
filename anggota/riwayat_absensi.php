@@ -43,10 +43,9 @@ include dirname(__DIR__) . '/includes/header.php';
         <h2>Riwayat Absensi &amp; Kehadiran Saya</h2>
         <p>Rekam jejak kehadiran Anda pada kegiatan Latihan Rutin maupun Program Kerja UKM Olahraga.</p>
     </div>
-    <div class="action-btns">
-        <a href="riwayat_absensi.php" class="btn <?= $tipeFilter === '' ? 'btn-navy' : 'btn-outline' ?>">Semua Riwayat</a>
-        <a href="riwayat_absensi.php?tipe=Latihan+Rutin" class="btn <?= $tipeFilter === 'Latihan Rutin' ? 'btn-navy' : 'btn-outline' ?>">Latihan Rutin</a>
-        <a href="riwayat_absensi.php?tipe=Program+Kerja" class="btn <?= $tipeFilter === 'Program Kerja' ? 'btn-navy' : 'btn-outline' ?>">Program Kerja</a>
+    <div class="action-btns" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="absen_latihan.php" class="btn btn-primary"><i class="fa-solid fa-person-running"></i> Buka Absen Latihan</a>
+        <a href="absen_proker.php" class="btn btn-navy"><i class="fa-solid fa-clipboard-check"></i> Buka Absen Proker</a>
     </div>
 </div>
 
