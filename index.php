@@ -8,37 +8,41 @@
 require_once __DIR__ . '/config/database.php';
 
 // Ambil ringkasan statistik nyata dari database untuk ditampilkan di halaman beranda
-$totalAnggota  = (int)$pdo->query("SELECT COUNT(*) FROM anggota WHERE status_keanggotaan = 'Aktif'")->fetchColumn();
-$totalDivisi   = (int)$pdo->query("SELECT COUNT(*) FROM divisi")->fetchColumn();
-$totalKegiatan = (int)$pdo->query("SELECT COUNT(*) FROM kegiatan")->fetchColumn();
-$totalPrestasi = (int)$pdo->query("SELECT COUNT(*) FROM prestasi")->fetchColumn();
+try {
+    $totalAnggota  = (int)$pdo->query("SELECT COUNT(*) FROM anggota WHERE status_keanggotaan = 'Aktif'")->fetchColumn();
+    $totalDivisi   = (int)$pdo->query("SELECT COUNT(*) FROM divisi")->fetchColumn();
+    $totalKegiatan = (int)$pdo->query("SELECT COUNT(*) FROM kegiatan")->fetchColumn();
+    $totalPrestasi = (int)$pdo->query("SELECT COUNT(*) FROM prestasi")->fetchColumn();
 
-// Ambil daftar divisi dan hitung anggota aktif per divisi
-$divisiList = $pdo->query("
-    SELECT d.*, COUNT(a.id_anggota) AS jumlah_anggota
-    FROM divisi d
-    LEFT JOIN anggota a ON d.id_divisi = a.id_divisi AND a.status_keanggotaan = 'Aktif'
-    GROUP BY d.id_divisi
-    ORDER BY d.id_divisi ASC
-")->fetchAll();
+    // Ambil daftar divisi dan hitung anggota aktif per divisi
+    $divisiList = $pdo->query("
+        SELECT d.*, COUNT(a.id_anggota) AS jumlah_anggota
+        FROM divisi d
+        LEFT JOIN anggota a ON d.id_divisi = a.id_divisi AND a.status_keanggotaan = 'Aktif'
+        GROUP BY d.id_divisi
+        ORDER BY d.id_divisi ASC
+    ")->fetchAll();
 
-// Ambil prestasi terbaru (maksimal 4)
-$prestasiTerbaru = $pdo->query("
-    SELECT p.*, d.nama_divisi
-    FROM prestasi p
-    LEFT JOIN divisi d ON p.id_divisi = d.id_divisi
-    ORDER BY p.tanggal_prestasi DESC
-    LIMIT 4
-")->fetchAll();
+    // Ambil prestasi terbaru (maksimal 4)
+    $prestasiTerbaru = $pdo->query("
+        SELECT p.*, d.nama_divisi
+        FROM prestasi p
+        LEFT JOIN divisi d ON p.id_divisi = d.id_divisi
+        ORDER BY p.tanggal_prestasi DESC
+        LIMIT 4
+    ")->fetchAll();
 
-// Ambil kegiatan / agenda mendatang (maksimal 4)
-$kegiatanMendatang = $pdo->query("
-    SELECT k.*, d.nama_divisi
-    FROM kegiatan k
-    LEFT JOIN divisi d ON k.id_divisi = d.id_divisi
-    ORDER BY k.tanggal DESC
-    LIMIT 4
-")->fetchAll();
+    // Ambil kegiatan / agenda mendatang (maksimal 4)
+    $kegiatanMendatang = $pdo->query("
+        SELECT k.*, d.nama_divisi
+        FROM kegiatan k
+        LEFT JOIN divisi d ON k.id_divisi = d.id_divisi
+        ORDER BY k.tanggal DESC
+        LIMIT 4
+    ")->fetchAll();
+} catch (PDOException $e) {
+    die(renderDatabaseErrorPage($e->getMessage()));
+}
 
 // Helper untuk icon emoji cabang olahraga berdasarkan nama/kode divisi
 function getCaborIcon($kode, $nama) {
