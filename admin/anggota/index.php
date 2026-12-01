@@ -1,6 +1,6 @@
 <?php
 /**
- * Manajemen Anggota - Daftar, Pencarian, Filter Divisi & Angkatan, serta Hapus Anggota
+ * Manajemen Anggota - Daftar, Pencarian, Filter Divisi, SPT & Angkatan, serta Hapus Anggota
  */
 
 require_once dirname(__DIR__, 2) . '/auth/auth_check.php';
@@ -38,8 +38,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
 // Parameter Pencarian & Filter
 $keyword   = trim($_GET['q'] ?? '');
 $idDivisi  = (int)($_GET['divisi'] ?? 0);
+$sptFilter = trim($_GET['spt'] ?? '');
 $angkatan  = trim($_GET['angkatan'] ?? '');
 $status    = trim($_GET['status'] ?? '');
+
+// Ringkasan Statistik Anggota & SPT
+$statRow = $pdo->query("
+    SELECT
+        COUNT(*) AS total_semua,
+        SUM(CASE WHEN spt = 3 THEN 1 ELSE 0 END) AS total_spt3,
+        SUM(CASE WHEN spt = 2 THEN 1 ELSE 0 END) AS total_spt2,
+        SUM(CASE WHEN spt = 1 THEN 1 ELSE 0 END) AS total_spt1
+    FROM anggota
+")->fetch();
 
 // Ambil daftar divisi dan angkatan untuk dropdown filter
 $divisiOptions = $pdo->query("SELECT id_divisi, nama_divisi FROM divisi ORDER BY nama_divisi ASC")->fetchAll();
@@ -50,15 +61,22 @@ $where = [];
 $params = [];
 
 if ($keyword !== '') {
-    $where[] = "(a.nama_lengkap LIKE :kw1 OR a.npm LIKE :kw2 OR a.kode_anggota LIKE :kw3 OR a.email LIKE :kw4)";
+    $where[] = "(a.nama_lengkap LIKE :kw1 OR a.npm LIKE :kw2 OR a.kode_anggota LIKE :kw3 OR a.email LIKE :kw4 OR a.no_surat LIKE :kw5)";
     $params[':kw1'] = "%{$keyword}%";
     $params[':kw2'] = "%{$keyword}%";
     $params[':kw3'] = "%{$keyword}%";
     $params[':kw4'] = "%{$keyword}%";
+    $params[':kw5'] = "%{$keyword}%";
 }
 if ($idDivisi > 0) {
     $where[] = "a.id_divisi = :divisi";
     $params[':divisi'] = $idDivisi;
+}
+if ($sptFilter === 'none') {
+    $where[] = "a.spt IS NULL";
+} elseif (in_array($sptFilter, ['1', '2', '3'], true)) {
+    $where[] = "a.spt = :spt";
+    $params[':spt'] = (int)$sptFilter;
 }
 if ($angkatan !== '') {
     $where[] = "a.angkatan = :angkatan";
@@ -77,7 +95,7 @@ $sql = "
     LEFT JOIN divisi d ON a.id_divisi = d.id_divisi
     LEFT JOIN jabatan j ON a.id_jabatan = j.id_jabatan
     {$whereSql}
-    ORDER BY a.id_anggota DESC
+    ORDER BY COALESCE(a.spt, 0) DESC, (a.no_surat IS NULL) ASC, a.no_surat ASC, a.nama_lengkap ASC
 ";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -89,11 +107,48 @@ include dirname(__DIR__, 2) . '/includes/header.php';
 <div class="page-header-bar">
     <div>
         <h2>Daftar Anggota UKM Olahraga</h2>
-        <p>Kelola data induk anggota, keanggotaan divisi cabang olahraga, jabatan, dan status aktif.</p>
+        <p>Kelola data induk anggota, divisi cabang olahraga, tingkatan SPT, nomor surat, dan status aktif.</p>
     </div>
     <div class="action-btns">
+        <a href="spt.php" class="btn btn-outline">Kelola Bagian SPT</a>
         <a href="tambah.php" class="btn btn-primary">+ Tambah Anggota Baru</a>
     </div>
+</div>
+
+<!-- Kartu Ringkasan Cepat Anggota & SPT -->
+<div class="stats-grid" style="margin-bottom:20px;">
+    <a href="index.php" class="stat-card" style="text-decoration:none;<?= $sptFilter === '' ? 'border-color:#3b82f6;' : '' ?>">
+        <div class="stat-icon blue">👥</div>
+        <div>
+            <div class="stat-label">Total Anggota</div>
+            <div class="stat-value"><?= (int)($statRow['total_semua'] ?? 0) ?></div>
+            <div class="stat-sub">Seluruh data terdaftar</div>
+        </div>
+    </a>
+    <a href="index.php?spt=3" class="stat-card" style="text-decoration:none;<?= $sptFilter === '3' ? 'border-color:#10b981;' : '' ?>">
+        <div class="stat-icon green">🏅</div>
+        <div>
+            <div class="stat-label">Anggota SPT 3</div>
+            <div class="stat-value"><?= (int)($statRow['total_spt3'] ?? 0) ?></div>
+            <div class="stat-sub">Lengkap No. Surat 2026</div>
+        </div>
+    </a>
+    <a href="index.php?spt=2" class="stat-card" style="text-decoration:none;<?= $sptFilter === '2' ? 'border-color:#38bdf8;' : '' ?>">
+        <div class="stat-icon blue">📋</div>
+        <div>
+            <div class="stat-label">Anggota SPT 2</div>
+            <div class="stat-value"><?= (int)($statRow['total_spt2'] ?? 0) ?></div>
+            <div class="stat-sub">Tahap SPT 2 aktif</div>
+        </div>
+    </a>
+    <a href="index.php?spt=1" class="stat-card" style="text-decoration:none;<?= $sptFilter === '1' ? 'border-color:#f59e0b;' : '' ?>">
+        <div class="stat-icon orange">🌱</div>
+        <div>
+            <div class="stat-label">Anggota SPT 1</div>
+            <div class="stat-value"><?= (int)($statRow['total_spt1'] ?? 0) ?></div>
+            <div class="stat-sub">Tahap SPT 1 awal</div>
+        </div>
+    </a>
 </div>
 
 <div class="card">
@@ -101,8 +156,8 @@ include dirname(__DIR__, 2) . '/includes/header.php';
         <!-- Filter & Pencarian -->
         <form method="GET" action="" class="filter-bar">
             <div class="filter-group" style="flex:2;">
-                <label for="q">Pencarian (Nama / NPM / ID Anggota / Email)</label>
-                <input type="text" id="q" name="q" class="form-control" placeholder="Ketik kata kunci pencarian..." value="<?= e($keyword) ?>">
+                <label for="q">Pencarian (Nama / No. Surat / NPM / ID Anggota)</label>
+                <input type="text" id="q" name="q" class="form-control" placeholder="Ketik nama, nomor surat, NPM, atau ID..." value="<?= e($keyword) ?>">
             </div>
 
             <div class="filter-group">
@@ -118,12 +173,23 @@ include dirname(__DIR__, 2) . '/includes/header.php';
             </div>
 
             <div class="filter-group">
-                <label for="angkatan">Filter Angkatan</label>
+                <label for="spt">Filter SPT</label>
+                <select id="spt" name="spt" class="form-control">
+                    <option value="">-- Semua SPT --</option>
+                    <option value="3" <?= $sptFilter === '3' ? 'selected' : '' ?>>SPT 3</option>
+                    <option value="2" <?= $sptFilter === '2' ? 'selected' : '' ?>>SPT 2</option>
+                    <option value="1" <?= $sptFilter === '1' ? 'selected' : '' ?>>SPT 1</option>
+                    <option value="none" <?= $sptFilter === 'none' ? 'selected' : '' ?>>Belum SPT</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="angkatan">Angkatan</label>
                 <select id="angkatan" name="angkatan" class="form-control">
-                    <option value="">-- Semua Angkatan --</option>
+                    <option value="">-- Semua --</option>
                     <?php foreach ($angkatanOptions as $thn): ?>
                         <option value="<?= e((string)$thn) ?>" <?= $angkatan === (string)$thn ? 'selected' : '' ?>>
-                            Angkatan <?= e((string)$thn) ?>
+                            <?= e((string)$thn) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -132,7 +198,7 @@ include dirname(__DIR__, 2) . '/includes/header.php';
             <div class="filter-group">
                 <label for="status">Status</label>
                 <select id="status" name="status" class="form-control">
-                    <option value="">-- Semua Status --</option>
+                    <option value="">-- Semua --</option>
                     <option value="Aktif" <?= $status === 'Aktif' ? 'selected' : '' ?>>Aktif</option>
                     <option value="Non-Aktif" <?= $status === 'Non-Aktif' ? 'selected' : '' ?>>Non-Aktif</option>
                     <option value="Alumni" <?= $status === 'Alumni' ? 'selected' : '' ?>>Alumni</option>
@@ -145,16 +211,20 @@ include dirname(__DIR__, 2) . '/includes/header.php';
             </div>
         </form>
 
+        <div style="margin-bottom:12px;font-size:13px;color:#94a3b8;">
+            Menampilkan <strong style="color:#f8fafc;"><?= count($anggotaList) ?></strong> data anggota.
+        </div>
+
         <div class="table-responsive">
             <table class="table">
                 <thead>
                     <tr>
                         <th>No</th>
                         <th>Profil &amp; Nama</th>
-                        <th>NPM &amp; ID</th>
                         <th>Divisi &amp; Jabatan</th>
-                        <th>Angkatan</th>
-                        <th>Kontak</th>
+                        <th>SPT &amp; No. Surat</th>
+                        <th>JK / Sebutan</th>
+                        <th>ID &amp; Angkatan</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -177,22 +247,39 @@ include dirname(__DIR__, 2) . '/includes/header.php';
                                         <?php endif; ?>
                                         <div>
                                             <strong><?= e($agt['nama_lengkap']) ?></strong>
-                                            <div style="font-size:12px;color:#64748b;"><?= e($agt['alamat'] ?: '-') ?></div>
+                                            <div style="font-size:12px;color:#94a3b8;"><?= e($agt['email']) ?></div>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
-                                    <strong><?= e($agt['npm']) ?></strong>
-                                    <div style="font-size:11.5px;color:#2563eb;font-weight:600;"><?= e($agt['kode_anggota']) ?></div>
-                                </td>
-                                <td>
                                     <span class="badge badge-primary"><?= e($agt['nama_divisi'] ?? 'Belum Ditentukan') ?></span>
-                                    <div style="font-size:12px;color:#475569;margin-top:4px;"><?= e($agt['nama_jabatan'] ?? '-') ?></div>
+                                    <div style="font-size:12px;color:#94a3b8;margin-top:4px;"><?= e($agt['nama_jabatan'] ?? '-') ?></div>
                                 </td>
-                                <td><?= e((string)$agt['angkatan']) ?></td>
                                 <td>
-                                    <div><?= e($agt['email']) ?></div>
-                                    <div style="font-size:12px;color:#64748b;"><?= e($agt['no_hp']) ?></div>
+                                    <?php if (!empty($agt['spt'])): ?>
+                                        <?php
+                                        $sptVal = (int)$agt['spt'];
+                                        $sptCls = $sptVal === 3 ? 'badge-success' : ($sptVal === 2 ? 'badge-info' : 'badge-warning');
+                                        ?>
+                                        <span class="badge <?= $sptCls ?>">SPT <?= $sptVal ?></span>
+                                    <?php else: ?>
+                                        <span class="badge badge-secondary">Belum SPT</span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($agt['no_surat'])): ?>
+                                        <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;font-family:monospace;"><?= e($agt['no_surat']) ?></div>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if (!empty($agt['jenis_kelamin'])): ?>
+                                        <span class="badge <?= $agt['jenis_kelamin'] === 'L' ? 'badge-primary' : 'badge-info' ?>"><?= e($agt['jenis_kelamin']) ?></span>
+                                        <div style="font-size:12px;color:#94a3b8;margin-top:3px;"><?= e($agt['sebutan'] ?: ($agt['jenis_kelamin'] === 'L' ? 'Saudara' : 'Saudari')) ?></div>
+                                    <?php else: ?>
+                                        <span style="color:#64748b;">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <div style="font-size:12px;color:#60a5fa;font-weight:600;"><?= e($agt['kode_anggota']) ?></div>
+                                    <div style="font-size:12px;color:#94a3b8;">Angkatan <?= e((string)$agt['angkatan']) ?></div>
                                 </td>
                                 <td>
                                     <?php
@@ -221,4 +308,3 @@ include dirname(__DIR__, 2) . '/includes/header.php';
 </div>
 
 <?php include dirname(__DIR__, 2) . '/includes/footer.php'; ?>
-

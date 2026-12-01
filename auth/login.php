@@ -86,8 +86,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $isFutsal = strpos($divisiNameLower, 'futsal') !== false;
                 $isBasket = strpos($divisiNameLower, 'basket') !== false;
                 $isBadminton = strpos($divisiNameLower, 'badminton') !== false || strpos($divisiNameLower, 'bulu tangkis') !== false;
-                $isVoli = strpos($divisiNameLower, 'voli') !== false;
+                $isVoli = strpos($divisiNameLower, 'voli') !== false || strpos($divisiNameLower, 'voly') !== false;
                 $isSilat = strpos($divisiNameLower, 'silat') !== false;
+                $isCatur = strpos($divisiNameLower, 'catur') !== false;
+                $isTenisMeja = strpos($divisiNameLower, 'tenis meja') !== false;
 
                 if ($isFutsal && in_array($inputLower, ['futsal', 'divisi futsal'])) {
                     $isValidPassword = true;
@@ -95,9 +97,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $isValidPassword = true;
                 } elseif ($isBadminton && in_array($inputLower, ['badminton', 'bulutangkis', 'bulu tangkis', 'bultang', 'divisi bulu tangkis', 'divisi badminton'])) {
                     $isValidPassword = true;
-                } elseif ($isVoli && in_array($inputLower, ['voli', 'bolavoli', 'bola voli', 'divisi bola voli', 'divisi voli'])) {
+                } elseif ($isVoli && in_array($inputLower, ['voli', 'voly', 'volly', 'bolavoli', 'bola voli', 'divisi bola voli', 'divisi voli'])) {
                     $isValidPassword = true;
                 } elseif ($isSilat && in_array($inputLower, ['silat', 'pencaksilat', 'pencak silat', 'divisi pencak silat', 'divisi silat'])) {
+                    $isValidPassword = true;
+                } elseif ($isCatur && in_array($inputLower, ['catur', 'divisi catur'])) {
+                    $isValidPassword = true;
+                } elseif ($isTenisMeja && in_array($inputLower, ['tenismeja', 'tenis meja', 'pingpong', 'divisi tenis meja'])) {
                     $isValidPassword = true;
                 } elseif ($inputLower === 'anggota123' || $inputLower === '123456') {
                     $isValidPassword = true;

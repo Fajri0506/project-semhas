@@ -22,12 +22,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     $kode_anggota = trim($_POST['kode_anggota'] ?? $defaultKode);
+    $no_surat     = trim($_POST['no_surat'] ?? '');
     $npm          = trim($_POST['npm'] ?? '');
     $nama_lengkap = trim($_POST['nama_lengkap'] ?? '');
+    $jenis_kelamin = in_array($_POST['jenis_kelamin'] ?? '', ['L', 'P'], true) ? $_POST['jenis_kelamin'] : null;
+    $sebutan      = trim($_POST['sebutan'] ?? '');
+    if ($sebutan === '' && $jenis_kelamin !== null) {
+        $sebutan = $jenis_kelamin === 'L' ? 'Saudara' : 'Saudari';
+    }
     $email        = trim($_POST['email'] ?? '');
-    $no_hp        = trim($_POST['no_hp'] ?? '');
+    $no_hp        = trim($_POST['no_hp'] ?? '') ?: '-';
     $id_divisi    = !empty($_POST['id_divisi']) ? (int)$_POST['id_divisi'] : null;
     $id_jabatan   = !empty($_POST['id_jabatan']) ? (int)$_POST['id_jabatan'] : null;
+    $spt          = ($_POST['spt'] ?? '') !== '' ? (int)$_POST['spt'] : null;
     $angkatan     = (int)($_POST['angkatan'] ?? date('Y'));
     $alamat       = trim($_POST['alamat'] ?? '');
     $status       = $_POST['status_keanggotaan'] ?? 'Aktif';
@@ -35,8 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username_akun = trim($_POST['username_akun'] ?? '');
     $password_akun = $_POST['password_akun'] ?? 'anggota123';
 
-    if ($npm === '' || $nama_lengkap === '' || $email === '' || $no_hp === '') {
-        $errors[] = 'Nama lengkap, NPM, Email, dan Nomor HP wajib diisi.';
+    if ($npm === '' || $nama_lengkap === '' || $email === '') {
+        $errors[] = 'Nama lengkap, NPM, dan Email wajib diisi.';
     }
 
     // Cek duplikasi NPM / Email / Kode Anggota
@@ -58,17 +65,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $stmt = $pdo->prepare("
-            INSERT INTO anggota (kode_anggota, npm, nama_lengkap, email, no_hp, id_divisi, id_jabatan, angkatan, alamat, foto_profil, status_keanggotaan)
-            VALUES (:kode, :npm, :nama, :email, :hp, :divisi, :jabatan, :angkatan, :alamat, :foto, :status)
+            INSERT INTO anggota (kode_anggota, no_surat, npm, nama_lengkap, jenis_kelamin, sebutan, email, no_hp, id_divisi, id_jabatan, spt, angkatan, alamat, foto_profil, status_keanggotaan)
+            VALUES (:kode, :no_surat, :npm, :nama, :jk, :sebutan, :email, :hp, :divisi, :jabatan, :spt, :angkatan, :alamat, :foto, :status)
         ");
         $stmt->execute([
             ':kode'     => $kode_anggota,
+            ':no_surat' => $no_surat !== '' ? $no_surat : null,
             ':npm'      => $npm,
             ':nama'     => $nama_lengkap,
+            ':jk'       => $jenis_kelamin,
+            ':sebutan'  => $sebutan !== '' ? $sebutan : null,
             ':email'    => $email,
             ':hp'       => $no_hp,
             ':divisi'   => $id_divisi,
             ':jabatan'  => $id_jabatan,
+            ':spt'      => $spt,
             ':angkatan' => $angkatan,
             ':alamat'   => $alamat,
             ':foto'     => $fotoFilename,
@@ -97,6 +108,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $password_akun = 'voli';
                     } elseif (strpos($divName, 'silat') !== false) {
                         $password_akun = 'silat';
+                    } elseif (strpos($divName, 'catur') !== false) {
+                        $password_akun = 'catur';
+                    } elseif (strpos($divName, 'tenis meja') !== false) {
+                        $password_akun = 'tenismeja';
                     } else {
                         $password_akun = strtolower(trim(str_replace('divisi', '', $divName))) ?: 'anggota';
                     }
@@ -178,8 +193,37 @@ include dirname(__DIR__, 2) . '/includes/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="no_hp">Nomor HP / WhatsApp *</label>
-                    <input type="text" id="no_hp" name="no_hp" class="form-control" placeholder="Contoh: 081234567890" value="<?= e($_POST['no_hp'] ?? '') ?>" required>
+                    <label for="no_hp">Nomor HP / WhatsApp (Opsional)</label>
+                    <input type="text" id="no_hp" name="no_hp" class="form-control" placeholder="Contoh: 081234567890" value="<?= e($_POST['no_hp'] ?? '') ?>">
+                </div>
+
+                <div class="form-group">
+                    <label for="jenis_kelamin">Jenis Kelamin</label>
+                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" onchange="document.getElementById('sebutan').value = this.value === 'P' ? 'Saudari' : (this.value === 'L' ? 'Saudara' : '')">
+                        <option value="">-- Pilih --</option>
+                        <option value="L" <?= ($_POST['jenis_kelamin'] ?? '') === 'L' ? 'selected' : '' ?>>L (Laki-laki)</option>
+                        <option value="P" <?= ($_POST['jenis_kelamin'] ?? '') === 'P' ? 'selected' : '' ?>>P (Perempuan)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sebutan">Sebutan</label>
+                    <input type="text" id="sebutan" name="sebutan" class="form-control" placeholder="Saudara / Saudari" value="<?= e($_POST['sebutan'] ?? '') ?>">
+                </div>
+
+                <div class="form-group">
+                    <label for="spt">Tingkat SPT</label>
+                    <select id="spt" name="spt" class="form-control">
+                        <option value="">-- Belum SPT --</option>
+                        <option value="1" <?= ($_POST['spt'] ?? '') === '1' ? 'selected' : '' ?>>SPT 1</option>
+                        <option value="2" <?= ($_POST['spt'] ?? '') === '2' ? 'selected' : '' ?>>SPT 2</option>
+                        <option value="3" <?= ($_POST['spt'] ?? '') === '3' ? 'selected' : '' ?>>SPT 3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="no_surat">No. Surat SPT (Opsional)</label>
+                    <input type="text" id="no_surat" name="no_surat" class="form-control" placeholder="Contoh: 390/Olahraga/A/2026" value="<?= e($_POST['no_surat'] ?? '') ?>">
                 </div>
 
                 <div class="form-group">

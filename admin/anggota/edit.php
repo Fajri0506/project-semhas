@@ -29,18 +29,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     $kode_anggota = trim($_POST['kode_anggota'] ?? '');
+    $no_surat     = trim($_POST['no_surat'] ?? '');
     $npm          = trim($_POST['npm'] ?? '');
     $nama_lengkap = trim($_POST['nama_lengkap'] ?? '');
+    $jenis_kelamin = in_array($_POST['jenis_kelamin'] ?? '', ['L', 'P'], true) ? $_POST['jenis_kelamin'] : null;
+    $sebutan      = trim($_POST['sebutan'] ?? '');
+    if ($sebutan === '' && $jenis_kelamin !== null) {
+        $sebutan = $jenis_kelamin === 'L' ? 'Saudara' : 'Saudari';
+    }
     $email        = trim($_POST['email'] ?? '');
-    $no_hp        = trim($_POST['no_hp'] ?? '');
+    $no_hp        = trim($_POST['no_hp'] ?? '') ?: '-';
     $id_divisi    = !empty($_POST['id_divisi']) ? (int)$_POST['id_divisi'] : null;
     $id_jabatan   = !empty($_POST['id_jabatan']) ? (int)$_POST['id_jabatan'] : null;
+    $spt          = ($_POST['spt'] ?? '') !== '' ? (int)$_POST['spt'] : null;
     $angkatan     = (int)($_POST['angkatan'] ?? date('Y'));
     $alamat       = trim($_POST['alamat'] ?? '');
     $status       = $_POST['status_keanggotaan'] ?? 'Aktif';
 
-    if ($npm === '' || $nama_lengkap === '' || $email === '' || $no_hp === '') {
-        $errors[] = 'Nama lengkap, NPM, Email, dan Nomor HP wajib diisi.';
+    if ($npm === '' || $nama_lengkap === '' || $email === '') {
+        $errors[] = 'Nama lengkap, NPM, dan Email wajib diisi.';
     }
 
     $cek = $pdo->prepare("SELECT COUNT(*) FROM anggota WHERE (npm = :npm OR email = :email OR kode_anggota = :kode) AND id_anggota != :id");
@@ -66,12 +73,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $upd = $pdo->prepare("
             UPDATE anggota
             SET kode_anggota = :kode,
+                no_surat = :no_surat,
                 npm = :npm,
                 nama_lengkap = :nama,
+                jenis_kelamin = :jk,
+                sebutan = :sebutan,
                 email = :email,
                 no_hp = :hp,
                 id_divisi = :divisi,
                 id_jabatan = :jabatan,
+                spt = :spt,
                 angkatan = :angkatan,
                 alamat = :alamat,
                 foto_profil = :foto,
@@ -80,12 +91,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
         $upd->execute([
             ':kode'     => $kode_anggota,
+            ':no_surat' => $no_surat !== '' ? $no_surat : null,
             ':npm'      => $npm,
             ':nama'     => $nama_lengkap,
+            ':jk'       => $jenis_kelamin,
+            ':sebutan'  => $sebutan !== '' ? $sebutan : null,
             ':email'    => $email,
             ':hp'       => $no_hp,
             ':divisi'   => $id_divisi,
             ':jabatan'  => $id_jabatan,
+            ':spt'      => $spt,
             ':angkatan' => $angkatan,
             ':alamat'   => $alamat,
             ':foto'     => $fotoFilename,
@@ -151,8 +166,39 @@ include dirname(__DIR__, 2) . '/includes/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="no_hp">Nomor HP / WhatsApp *</label>
-                    <input type="text" id="no_hp" name="no_hp" class="form-control" value="<?= e($_POST['no_hp'] ?? $anggota['no_hp']) ?>" required>
+                    <label for="no_hp">Nomor HP / WhatsApp (Opsional)</label>
+                    <input type="text" id="no_hp" name="no_hp" class="form-control" value="<?= e($_POST['no_hp'] ?? $anggota['no_hp']) ?>">
+                </div>
+
+                <div class="form-group">
+                    <label for="jenis_kelamin">Jenis Kelamin</label>
+                    <?php $curJk = $_POST['jenis_kelamin'] ?? ($anggota['jenis_kelamin'] ?? ''); ?>
+                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" onchange="document.getElementById('sebutan').value = this.value === 'P' ? 'Saudari' : (this.value === 'L' ? 'Saudara' : '')">
+                        <option value="">-- Pilih --</option>
+                        <option value="L" <?= $curJk === 'L' ? 'selected' : '' ?>>L (Laki-laki)</option>
+                        <option value="P" <?= $curJk === 'P' ? 'selected' : '' ?>>P (Perempuan)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sebutan">Sebutan</label>
+                    <input type="text" id="sebutan" name="sebutan" class="form-control" placeholder="Saudara / Saudari" value="<?= e($_POST['sebutan'] ?? ($anggota['sebutan'] ?? '')) ?>">
+                </div>
+
+                <div class="form-group">
+                    <label for="spt">Tingkat SPT</label>
+                    <?php $curSpt = (string)($_POST['spt'] ?? ($anggota['spt'] ?? '')); ?>
+                    <select id="spt" name="spt" class="form-control">
+                        <option value="">-- Belum SPT --</option>
+                        <option value="1" <?= $curSpt === '1' ? 'selected' : '' ?>>SPT 1</option>
+                        <option value="2" <?= $curSpt === '2' ? 'selected' : '' ?>>SPT 2</option>
+                        <option value="3" <?= $curSpt === '3' ? 'selected' : '' ?>>SPT 3</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="no_surat">No. Surat SPT (Opsional)</label>
+                    <input type="text" id="no_surat" name="no_surat" class="form-control" placeholder="Contoh: 390/Olahraga/A/2026" value="<?= e($_POST['no_surat'] ?? ($anggota['no_surat'] ?? '')) ?>">
                 </div>
 
                 <div class="form-group">

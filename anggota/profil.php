@@ -89,6 +89,31 @@ include dirname(__DIR__) . '/includes/header.php';
                             <td><?= e($profil['nama_jabatan'] ?? '-') ?></td>
                         </tr>
                         <tr>
+                            <th>Tingkat SPT</th>
+                            <td>
+                                <?php if (!empty($profil['spt'])): ?>
+                                    <?php
+                                    $sptBadge = (int)$profil['spt'] === 3 ? 'badge-success' : ((int)$profil['spt'] === 2 ? 'badge-primary' : 'badge-warning');
+                                    ?>
+                                    <span class="badge <?= $sptBadge ?>">SPT <?= (int)$profil['spt'] ?></span>
+                                <?php else: ?>
+                                    <span class="badge badge-secondary">Belum SPT</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php if (!empty($profil['no_surat'])): ?>
+                        <tr>
+                            <th>No. Surat SPT</th>
+                            <td><strong><?= e($profil['no_surat']) ?></strong></td>
+                        </tr>
+                        <?php endif; ?>
+                        <?php if (!empty($profil['jenis_kelamin']) || !empty($profil['sebutan'])): ?>
+                        <tr>
+                            <th>JK / Sebutan</th>
+                            <td><?= e($profil['jenis_kelamin'] ?? '-') ?> <?= !empty($profil['sebutan']) ? '(' . e($profil['sebutan']) . ')' : '' ?></td>
+                        </tr>
+                        <?php endif; ?>
+                        <tr>
                             <th>Angkatan</th>
                             <td><?= e((string)$profil['angkatan']) ?></td>
                         </tr>

@@ -130,48 +130,26 @@ function getDBConnection(): PDO
                     $pdo->exec("ALTER TABLE `absensi` ADD COLUMN `id_progja` INT NULL AFTER `id_kegiatan`, ADD INDEX `idx_absensi_progja` (`id_progja`)");
                     $pdo->exec("UPDATE `absensi` SET `id_progja` = 1 WHERE `id_kegiatan` = 4");
                 }
+
+                // Pastikan kolom SPT & identitas surat tersedia pada tabel anggota
+                $anggotaCols = $pdo->query("SHOW COLUMNS FROM `anggota`")->fetchAll(PDO::FETCH_COLUMN);
+                if (!in_array('no_surat', $anggotaCols, true)) {
+                    $pdo->exec("ALTER TABLE `anggota` ADD COLUMN `no_surat` VARCHAR(60) NULL AFTER `kode_anggota`");
+                }
+                if (!in_array('jenis_kelamin', $anggotaCols, true)) {
+                    $pdo->exec("ALTER TABLE `anggota` ADD COLUMN `jenis_kelamin` ENUM('L', 'P') NULL AFTER `nama_lengkap`");
+                }
+                if (!in_array('sebutan', $anggotaCols, true)) {
+                    $pdo->exec("ALTER TABLE `anggota` ADD COLUMN `sebutan` VARCHAR(20) NULL AFTER `jenis_kelamin`");
+                }
+                if (!in_array('spt', $anggotaCols, true)) {
+                    $pdo->exec("ALTER TABLE `anggota` ADD COLUMN `spt` TINYINT UNSIGNED NULL AFTER `id_jabatan`, ADD INDEX `idx_anggota_spt` (`spt`)");
+                }
             } catch (Exception $migEx) {
                 // Abaikan jika migrasi tabel gagal sementara
             }
 
-            // Auto-migration: Update password akun anggota memakai nama divisinya (misal: 'futsal', 'basket', 'badminton', 'voli', 'silat')
-            try {
-                $stmtUsers = $pdo->query("
-                    SELECT u.id_user, u.username, d.nama_divisi
-                    FROM users u
-                    INNER JOIN anggota a ON u.id_anggota = a.id_anggota
-                    INNER JOIN divisi d ON a.id_divisi = d.id_divisi
-                    WHERE u.role = 'anggota'
-                ");
-                if ($stmtUsers) {
-                    $anggotaList = $stmtUsers->fetchAll();
-                    foreach ($anggotaList as $ag) {
-                        $divName = strtolower($ag['nama_divisi']);
-                        $divSlug = 'futsal';
-                        if (strpos($divName, 'futsal') !== false) {
-                            $divSlug = 'futsal';
-                        } elseif (strpos($divName, 'basket') !== false) {
-                            $divSlug = 'basket';
-                        } elseif (strpos($divName, 'badminton') !== false || strpos($divName, 'bulu tangkis') !== false) {
-                            $divSlug = 'badminton';
-                        } elseif (strpos($divName, 'voli') !== false) {
-                            $divSlug = 'voli';
-                        } elseif (strpos($divName, 'silat') !== false) {
-                            $divSlug = 'silat';
-                        } else {
-                            $divSlug = strtolower(trim(str_replace('divisi', '', $divName))) ?: 'anggota';
-                        }
-
-                        $newHash = password_hash($divSlug, PASSWORD_DEFAULT);
-                        $updUser = $pdo->prepare("UPDATE users SET password = :pw WHERE id_user = :id");
-                        $updUser->execute([':pw' => $newHash, ':id' => $ag['id_user']]);
-                    }
-                }
-            } catch (Exception $pwEx) {
-                // Abaikan jika tabel users/anggota/divisi belum siap
-            }
-
-            // Auto-migration: Pastikan setiap anggota di tabel anggota memiliki akun di tabel users
+            // Auto-migration: Pastikan setiap anggota di tabel anggota memiliki akun di tabel users (dengan cache hash per divisi agar cepat)
             try {
                 $stmtMissing = $pdo->query("
                     SELECT a.*, d.nama_divisi 
@@ -182,32 +160,43 @@ function getDBConnection(): PDO
                 ");
                 if ($stmtMissing) {
                     $missingUsers = $stmtMissing->fetchAll();
+                    $divHashCache = [];
                     foreach ($missingUsers as $m) {
-                        $firstName = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', explode(' ', $m['nama_lengkap'])[0]));
+                        $firstName = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', explode(' ', trim($m['nama_lengkap']))[0]));
+                        if ($firstName === '') $firstName = 'anggota';
                         $uName = $firstName;
                         $chkU = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = :u");
                         $chkU->execute([':u' => $uName]);
                         if ((int)$chkU->fetchColumn() > 0) {
-                            $uName = $firstName . substr($m['npm'], -3);
+                            $uName = $firstName . substr(preg_replace('/[^a-zA-Z0-9]/', '', (string)$m['npm']), -3);
+                            $chkU->execute([':u' => $uName]);
+                            if ((int)$chkU->fetchColumn() > 0) {
+                                $uName = $firstName . $m['id_anggota'];
+                            }
                         }
 
                         $divName = strtolower($m['nama_divisi'] ?? '');
-                        $divSlug = 'futsal';
+                        $divSlug = 'anggota';
                         if (strpos($divName, 'basket') !== false) $divSlug = 'basket';
                         elseif (strpos($divName, 'badminton') !== false || strpos($divName, 'bulu tangkis') !== false) $divSlug = 'badminton';
-                        elseif (strpos($divName, 'voli') !== false) $divSlug = 'voli';
+                        elseif (strpos($divName, 'voli') !== false || strpos($divName, 'voly') !== false) $divSlug = 'voli';
                         elseif (strpos($divName, 'silat') !== false) $divSlug = 'silat';
+                        elseif (strpos($divName, 'catur') !== false) $divSlug = 'catur';
+                        elseif (strpos($divName, 'tenis meja') !== false) $divSlug = 'tenismeja';
                         elseif (strpos($divName, 'futsal') !== false) $divSlug = 'futsal';
 
-                        $pwHash = password_hash($divSlug, PASSWORD_DEFAULT);
+                        if (!isset($divHashCache[$divSlug])) {
+                            $divHashCache[$divSlug] = password_hash($divSlug, PASSWORD_DEFAULT);
+                        }
+
                         $insU = $pdo->prepare("
                             INSERT INTO users (username, email, password, nama_lengkap, role, id_anggota, status_akun)
                             VALUES (:u, :e, :p, :nama, 'anggota', :id_agt, 'Aktif')
                         ");
                         $insU->execute([
                             ':u' => $uName,
-                            ':e' => $m['email'] ?: $uName . '@kampus.ac.id',
-                            ':p' => $pwHash,
+                            ':e' => $m['email'] ?: $uName . '@polinela.ac.id',
+                            ':p' => $divHashCache[$divSlug],
                             ':nama' => $m['nama_lengkap'],
                             ':id_agt' => $m['id_anggota']
                         ]);
