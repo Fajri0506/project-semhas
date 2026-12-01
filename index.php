@@ -65,8 +65,9 @@ function getCaborIcon($kode, $nama) {
     return '🏅';
 }
 
-$logoUrl = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/img/logo-ukm-olahraga.png' : 'assets/img/logo-ukm-olahraga.png';
-$cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/style.css?v=' . time() : 'assets/css/style.css?v=' . time();
+$logoUrl   = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/img/logo-ukm-olahraga.png' : 'assets/img/logo-ukm-olahraga.png';
+$heroBgUrl = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/img/hero-ukm-olahraga.jpg' : 'assets/img/hero-ukm-olahraga.jpg';
+$cssUrl    = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/style.css?v=' . time() : 'assets/css/style.css?v=' . time();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -204,7 +205,7 @@ $cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/st
 
         /* 2. HERO SECTION */
         .landing-hero {
-            background: radial-gradient(circle at 10% 20%, #1e3a8a 0%, #0f172a 50%, #090d16 100%);
+            background-color: #090d16;
             color: #ffffff;
             padding: 68px 0 76px;
             position: relative;
@@ -213,15 +214,19 @@ $cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/st
         .watermark-hero::before {
             content: '';
             position: absolute;
-            width: 480px;
-            height: 480px;
-            right: 2%;
-            top: 50%;
-            transform: translateY(-50%);
-            background: url('<?= $logoUrl ?>') no-repeat center center;
-            background-size: contain;
-            opacity: 0.07;
+            inset: 0;
+            background: url('<?= $heroBgUrl ?>') no-repeat center 72%;
+            background-size: cover;
             pointer-events: none;
+            z-index: 0;
+        }
+        .watermark-hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, rgba(9, 13, 22, 0.88) 0%, rgba(15, 23, 42, 0.72) 48%, rgba(15, 23, 42, 0.48) 100%);
+            pointer-events: none;
+            z-index: 1;
         }
         .hero-grid {
             display: grid;
@@ -259,13 +264,15 @@ $cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/st
             color: #ffffff;
             margin: 0 0 18px;
             letter-spacing: -0.5px;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
         }
         .hero-text p {
             font-size: 15px;
-            color: #cbd5e1;
+            color: #e2e8f0;
             line-height: 1.7;
             margin: 0 0 32px;
             max-width: 580px;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
         }
         .hero-actions {
             display: flex;
@@ -320,10 +327,10 @@ $cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/st
             gap: 16px;
         }
         .hero-stat-card {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-radius: 14px;
             padding: 20px 18px;
             display: flex;
@@ -333,8 +340,8 @@ $cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/st
         }
         .hero-stat-card:hover {
             transform: translateY(-3px);
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(15, 23, 42, 0.72);
+            border-color: rgba(255, 255, 255, 0.34);
         }
         .hero-stat-icon {
             width: 44px;
@@ -674,9 +681,7 @@ $cssUrl  = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/st
                 display: inline-flex;
             }
             .watermark-hero::before {
-                width: 320px;
-                height: 320px;
-                right: -20px;
+                background-position: center 65%;
             }
         }
 
