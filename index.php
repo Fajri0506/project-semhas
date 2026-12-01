@@ -206,27 +206,20 @@ $cssUrl    = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/
         /* 2. HERO SECTION */
         .landing-hero {
             background-color: #090d16;
+            background-image:
+                linear-gradient(105deg, rgba(9, 13, 22, 0.68) 0%, rgba(15, 23, 42, 0.45) 50%, rgba(15, 23, 42, 0.32) 100%),
+                url('<?= $heroBgUrl ?>');
+            background-size: cover;
+            background-position: center 72%;
+            background-repeat: no-repeat;
             color: #ffffff;
             padding: 68px 0 76px;
             position: relative;
             overflow: hidden;
         }
-        .watermark-hero::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: url('<?= $heroBgUrl ?>') no-repeat center 72%;
-            background-size: cover;
-            pointer-events: none;
-            z-index: 0;
-        }
+        .watermark-hero::before,
         .watermark-hero::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(105deg, rgba(9, 13, 22, 0.88) 0%, rgba(15, 23, 42, 0.72) 48%, rgba(15, 23, 42, 0.48) 100%);
-            pointer-events: none;
-            z-index: 1;
+            display: none !important;
         }
         .hero-grid {
             display: grid;
@@ -680,7 +673,7 @@ $cssUrl    = (defined('BASE_URL') && BASE_URL !== '') ? BASE_URL . '/assets/css/
             .landing-nav-toggle {
                 display: inline-flex;
             }
-            .watermark-hero::before {
+            .landing-hero {
                 background-position: center 65%;
             }
         }
